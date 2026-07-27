@@ -1,8 +1,9 @@
 # 🧠 MNIST Handwritten Digit Classifier — Neural Network from Scratch
 
 > A 3-layer feedforward neural network built entirely from scratch
-> in Python using only NumPy — no TensorFlow, no PyTorch, no
-> ML frameworks. Trained and tested on the MNIST dataset.
+> in Python using only NumPy — no TensorFlow, no PyTorch, no ML
+> frameworks. Includes forward classification and reverse querying
+> to visualize what the network has learned.
 
 ---
 
@@ -10,10 +11,14 @@
 
 This project implements a **feedforward neural network from
 scratch** to classify handwritten digits from the MNIST dataset.
-The network is trained using **backpropagation** and uses the
-**sigmoid activation function** throughout. No high-level ML
-libraries were used — the forward pass, loss computation, and
-weight updates are all implemented manually.
+The network is trained using **backpropagation** with **sigmoid
+activation**. 
+
+Two notebooks are included:
+- **sigmoid.ipynb** — core classifier: train, test, and evaluate
+- **reverse.ipynb** — extended version with `back_query`: runs
+  the network in reverse to generate digit images from learned
+  weights
 
 ---
 
@@ -24,7 +29,8 @@ weight updates are all implemented manually.
 | Input Nodes | 784 (28×28 pixel image) |
 | Hidden Nodes | 200 |
 | Output Nodes | 10 (digits 0–9) |
-| Activation Function | Sigmoid |
+| Activation Function | Sigmoid (`scipy.special.expit`) |
+| Inverse Activation | Logit (`scipy.special.logit`) |
 | Learning Rate | 0.1 |
 | Epochs | 5 |
 | Training Data | MNIST (100 samples) |
@@ -34,40 +40,33 @@ weight updates are all implemented manually.
 
 ## ⚙️ How It Works
 
-**Forward Pass:**
+### Forward Pass (Classification)
 1. Input image (784 pixels) normalized to range [0.01, 1.00]
-2. Hidden layer computes weighted sum → sigmoid activation
-3. Output layer computes weighted sum → sigmoid activation
+2. Hidden layer — weighted sum → sigmoid activation
+3. Output layer — weighted sum → sigmoid activation
 4. Output node with highest value = predicted digit
 
-**Backpropagation:**
-- Output error computed as `target - output`
-- Hidden layer error back-propagated through output weights
-- Weights updated using gradient descent:
+### Backpropagation (Training)
+- Output error: `target - output`
+- Hidden error back-propagated through output weights
+- Weights updated via gradient descent:
   - `W_ho += lr × (error × output × (1 - output)) × hiddenᵀ`
   - `W_ih += lr × (error × hidden × (1 - hidden)) × inputᵀ`
 
-**Weight Initialization:**
-- Weights sampled from normal distribution
-- Std deviation = `1/√(number of input nodes)` per layer
-
----
-
-## 📊 Results
-
-Network tested on MNIST test samples — predicted digit matched
-correct label evaluated via scorecard array. Performance metric
-computed as:
-
-```
-performance = correct predictions / total predictions
-```
+### Reverse Query (back_query)
+- Takes a target label as input
+- Runs the network **backwards** using inverse sigmoid (logit)
+- Reconstructs what input image the network associates with
+  that digit — visualizes the network's internal representation
+- Output normalized to [0.01, 0.99] range before inverse
+  activation at each layer
 
 ---
 
 ## 📁 Files
 
-- `sigmoid.ipynb` — Jupyter notebook with full implementation
+- `sigmoid.ipynb` — Core neural network: train, query, evaluate
+- `reverse.ipynb` — Extended version with reverse query
 - `README.md`
 
 ---
@@ -77,18 +76,19 @@ performance = correct predictions / total predictions
 | Library | Purpose |
 |---------|---------|
 | NumPy | Matrix operations, weight updates |
-| SciPy | Sigmoid activation (`scipy.special.expit`) |
-| Matplotlib | Visualizing handwritten digit images |
+| SciPy | Sigmoid & logit activation functions |
+| Matplotlib | Digit image visualization |
 
 ---
 
 ## ▶️ How to Run
 
 1. Clone the repository
-2. Ensure `mnist_train_100.csv` and `mnist_test_10.csv`
-   are in the same directory
-3. Open `sigmoid.ipynb` in Jupyter Notebook
+2. Ensure CSV files are in the same directory as notebooks
+3. Open either notebook in Jupyter
 4. Run all cells sequentially
+5. For `reverse.ipynb` — change `label = 0` to any digit
+   (0–9) to visualize that digit's learned representation
 
 ---
 
